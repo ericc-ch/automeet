@@ -1,2 +1,13 @@
-export const one = 1
-export const two = 2
+import { defineCommand, runMain } from "citty"
+
+const main = defineCommand({
+  meta: {
+    name: "pkg-placeholder",
+    description: "_description_",
+  },
+  run: () => {
+    console.log("Hello world!")
+  },
+})
+
+void runMain(main)
