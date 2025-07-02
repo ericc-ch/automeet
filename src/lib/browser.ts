@@ -1,4 +1,4 @@
-import { Duration, Effect, pipe } from "effect"
+import { Context, Duration, Effect, Layer, pipe } from "effect"
 import { chromium } from "playwright"
 import { x } from "tinyexec"
 
@@ -8,7 +8,7 @@ export const spawnChromium = (executablePath: string, delay: number) =>
     Effect.tap(() => Effect.sleep(Duration.millis(delay))),
   )
 
-export const createPage = () =>
+export const getPage = () =>
   pipe(
     Effect.tryPromise(() => chromium.connectOverCDP("http://localhost:9222")),
     Effect.map((browser) => browser.contexts().at(0)),
@@ -17,5 +17,23 @@ export const createPage = () =>
         Effect.succeed(context)
       : Effect.dieMessage("Default context not found"),
     ),
-    Effect.map((context) => context.pages().at(0) ?? context.newPage()),
+    Effect.andThen((context) => {
+      const defaultPage = context.pages().at(0)
+
+      if (defaultPage) return Effect.succeed(defaultPage)
+      return Effect.tryPromise(() => context.newPage())
+    }),
   )
+
+export class Browser extends Context.Tag("BrowserService")<
+  Browser,
+  {
+    readonly spawn: typeof spawnChromium
+    readonly getPage: typeof getPage
+  }
+>() {}
+
+export const BrowserLive = Layer.succeed(Browser, {
+  spawn: spawnChromium,
+  getPage,
+})
