@@ -1,6 +1,6 @@
 # pkg-placeholder
 
-_description_
+I'm just learning effect pls don't sue me
 
 > **Note**:
 > Replace `pkg-placeholder` and `_description_` globally to use this template.
